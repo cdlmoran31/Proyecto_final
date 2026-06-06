@@ -20,24 +20,25 @@ using namespace std;
 #include <fstream>
 
 
-
-
 int main() {
 
     string linea[100];
     string linea2[100];
     string linea3[100];
     int menu;
+    int Promedio = 0;
     int contador = 0;
     int contador2 = 0;
     int contador3 = 0;
+    string Estudiante;
     string CarnetEstudiante[100];
     string NombreEstudiante[100];
-    string CarnetMateria[100];
-    string EstadoMateria[100];
+    string Carnet[100];
+    string Estado_estudiante[100];
     string CarnetNotas[100];
     string curso[100];
     string notas[100];
+    bool encontrado = false;
 
     cout << "1. Mostrar estudiantes"<<endl;
     cout << "2. Buscar estudiante por carnet"<<endl;
@@ -72,8 +73,8 @@ int main() {
         while (getline(archivo2,linea2[contador2])) {
             int coma2 = linea2[contador2].find(',');
             int coma3 = linea2[contador2].find(',',coma2 +1);
-            CarnetMateria[contador2] = linea2[contador2].substr(0,coma2);
-            EstadoMateria[contador2] = linea2[contador2].substr(coma2 + 1,coma3-coma2-1);
+            Carnet[contador2] = linea2[contador2].substr(0,coma2);
+            Estado_estudiante[contador2] = linea2[contador2].substr(coma2 + 1,coma3-coma2-1);
 
            // cout <<linea2<<endl;
 
@@ -96,23 +97,49 @@ int main() {
             case 1:
                 cout << "1. Mostrar estudiantes"<< endl;
                 for (int i = 0; i<contador;i++) {
-                    cout << "Carnet: " << CarnetEstudiante[i] << endl << "Nombre Estudiante: " <<NombreEstudiante[i]<< endl;
+                    cout << endl << "Carnet: " << CarnetEstudiante[i] << endl << "Nombre Estudiante: " <<NombreEstudiante[i]<<endl;
+                    for (int k = 0; k<contador2;k++) {
+                        if (CarnetEstudiante[i] == Carnet[k]) {
+                            cout << "El estado del estudiante es : " << Estado_estudiante[k]<< endl;
                     for (int j = 0 ; j<contador3; j++) {
                         if (CarnetEstudiante[i] == CarnetNotas[j]) {
-                            cout << "Materia: " << curso[j] <<endl ;
-
+                            cout << "Materia: " << curso[j] << " | " << "Nota: "<< notas[j]<<endl ;
+                        }
                         }
                     }
                     }
-
-
+                    }
 
                 break;
             case 2:
                 cout << "2. Buscar estudiante por carnet";
+                cout << "Ingrese el carnet del estudiante : ";
+                cin >> Estudiante;
+                for (int i = 0; i<contador;i++) {
+                    if (Estudiante == Carnet[i]) {
+                    cout << endl << "Carnet: " << CarnetEstudiante[i] << endl << "Nombre Estudiante: " <<NombreEstudiante[i]<<endl;
+                    for (int k = 0; k<contador2;k++) {
+                        if (Estudiante == Carnet[k]) {
+                            cout << "El estado del estudiante es : " << Estado_estudiante[k]<< endl;
+                            for (int j = 0 ; j<contador3; j++) {
+                                if (Estudiante == CarnetNotas[j]) {
+                                    cout << "Materia: " << curso[j] << " | " << "Nota: "<< notas[j]<<endl ;
+                                }
+                            }
+                            }
+                        }
+
+                    }
+                }
                 break;
             case 3:
                 cout << "3. Calcular promedio de estudiante";
+                cout << "Ingrese el carnet del estudiante : ";
+                cin >> Estudiante;
+                for (int i = 0; i<contador;i++) {
+                    if (Estudiante == Carnet[i]) {
+                        cout << endl << "Carnet: " << CarnetEstudiante[i] << endl << "Nombre Estudiante: " <<NombreEstudiante[i]<<endl;
+
                 break;
             case 4:
                 cout << "4. Insertar estudiante";
