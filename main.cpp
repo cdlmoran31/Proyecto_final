@@ -1,159 +1,326 @@
-
-/**********************************************************
- *                                                        *
- *        UNIVERSIDAD MARIANO GÁLVEZ DE GUATEMALA         *
- *                                                        *
- *                  PROYECTO FINAL                        *
- *                                                        *
- *  Curso       : Programación 1                          *
- *  Sección     : D                                       *
- *  Estudiante  : Cristian De León                        *
- *                                                        *
- *  Descripción:                                          *
- *  Proyecto desarrollado en C++ como parte               *
- *  de la evaluación final del curso de                   *
- *  Programación 1.                                       *
- *                                                        *
- **********************************************************/
 #include <iostream>
-using namespace std;
 #include <fstream>
+#include <string>
 
+using namespace std;
 
-int main() {
+const int MAX = 200;
 
-    string linea[100];
-    string linea2[100];
-    string linea3[100];
-    int menu;
-    int Promedio = 0;
-    int contador = 0;
-    int contador2 = 0;
-    int contador3 = 0;
-    string Estudiante;
-    string CarnetEstudiante[100];
-    string NombreEstudiante[100];
-    string Carnet[100];
-    string Estado_estudiante[100];
-    string CarnetNotas[100];
-    string curso[100];
-    string notas[100];
-    bool encontrado = false;
+// =====================
+// ARREGLOS CORRECTOS
+// =====================
 
-    cout << "1. Mostrar estudiantes"<<endl;
-    cout << "2. Buscar estudiante por carnet"<<endl;
-    cout << "3. Calcular promedio de estudiante"<<endl;
-    cout << "4. Insertar estudiantes activos en base de datos"<<endl;
-    cout << "5. Reporte"<<endl;
-    cout << "6. Salir"<<endl;
+// nombres.txt
+string carnetNombre[MAX];
+string nombreEst[MAX];
 
+// estudiantes.txt
+string carnetEstado[MAX];
+string estadoEst[MAX];
 
-    do {
+// notas.txt
+string carnetNotas[MAX];
+string curso[MAX];
+string nota[MAX];
 
-        cin >> menu;
-        ifstream archivo;
-        archivo.open ("D:\\Proyecto_final_Programacion1\\Notas\\nombres.txt");
+int cNom = 0, cEst = 0, cNot = 0;
 
-        ifstream archivo2;
-        archivo2.open ("D:\\Proyecto_final_Programacion1\\Notas\\estudiantes.txt");
+// =====================
+// CARGAR ARCHIVOS
+// =====================
+void cargarDatos()
+{
+    ifstream f1("D:\\Proyecto_final_Programacion1\\Notas\\nombres.txt");
+    ifstream f2("D:\\Proyecto_final_Programacion1\\Notas\\estudiantes.txt");
+    ifstream f3("D:\\Proyecto_final_Programacion1\\Notas\\notas.txt");
 
-        ifstream archivo3;
-        archivo3.open ("D:\\Proyecto_final_Programacion1\\Notas\\notas.txt");
+    if (!f1 || !f2 || !f3)
+    {
+        cout << "Error: no se pudieron abrir archivos\n";
+        return;
+    }
 
-        while (getline(archivo,linea[contador])) {
-            int coma = linea[contador].find(',');
-            int coma1 = linea[contador].find(',' ,coma +1);
-            CarnetEstudiante[contador] = linea[contador].substr(0,coma);
-            NombreEstudiante[contador] = linea[contador].substr(coma+1,coma1 -coma -1);
+    string line;
 
-            contador++;
-            //cout <<linea<<endl;
+    // ================= nombres.txt =================
+    while (getline(f1, line))
+    {
+        int p = line.find(',');
+
+        carnetNombre[cNom] = line.substr(0, p);
+        nombreEst[cNom] = line.substr(p + 1);
+
+        cNom++;
+    }
+
+    // ================= estudiantes.txt =================
+    while (getline(f2, line))
+    {
+        int p = line.find(',');
+
+        carnetEstado[cEst] = line.substr(0, p);
+        estadoEst[cEst] = line.substr(p + 1);
+
+        cEst++;
+    }
+
+    // ================= notas.txt =================
+    while (getline(f3, line))
+    {
+        int p1 = line.find(',');
+        int p2 = line.find(',', p1 + 1);
+
+        carnetNotas[cNot] = line.substr(0, p1);
+        curso[cNot] = line.substr(p1 + 1, p2 - p1 - 1);
+        nota[cNot] = line.substr(p2 + 1);
+
+        cNot++;
+    }
+
+    cout << "Datos cargados correctamente\n";
+}
+
+// =====================
+// PROMEDIO
+// =====================
+float promedio(string carnet)
+{
+    int suma = 0, cont = 0;
+
+    for (int i = 0; i < cNot; i++)
+    {
+        if (carnetNotas[i] == carnet)
+        {
+            suma += stoi(nota[i]);
+            cont++;
+        }
+    }
+
+    return (cont > 0) ? (float)suma / cont : 0;
+}
+
+// =====================
+// MOSTRAR ESTUDIANTES
+// =====================
+void mostrar()
+{
+    for (int i = 0; i < cNom; i++)
+    {
+        string carnet = carnetNombre[i];
+
+        cout << "\n========================";
+        cout << "\nCarnet: " << carnet;
+        cout << "\nNombre: " << nombreEst[i];
+
+        string estado = "Inactivo";
+
+        for (int j = 0; j < cEst; j++)
+        {
+            if (carnetEstado[j] == carnet)
+                estado = estadoEst[j];
         }
 
-        while (getline(archivo2,linea2[contador2])) {
-            int coma2 = linea2[contador2].find(',');
-            int coma3 = linea2[contador2].find(',',coma2 +1);
-            Carnet[contador2] = linea2[contador2].substr(0,coma2);
-            Estado_estudiante[contador2] = linea2[contador2].substr(coma2 + 1,coma3-coma2-1);
+        cout << "\nEstado: " << estado;
 
-           // cout <<linea2<<endl;
+        cout << "\nCursos:\n";
 
-            contador2++;
-
+        for (int k = 0; k < cNot; k++)
+        {
+            if (carnetNotas[k] == carnet)
+            {
+                cout << curso[k] << " -> " << nota[k] << endl;
+            }
         }
-        while (getline(archivo3,linea3[contador3])) {
-            int coma4 = linea3[contador3].find(',');
-            int coma5 = linea3[contador3].find(',',coma4 +1);
-            int coma6 = linea3[contador3].find(',',coma5 +1);
-            CarnetNotas[contador3] = linea3[contador3].substr(0,coma4);
-            curso[contador3] = linea3[contador3].substr(coma4 +1 ,coma5 -coma4 -1);
-            notas[contador3] = linea3[contador3].substr(coma5 +1 ,coma6 -coma5 - 1);
+    }
+}
 
-            //cout<<linea3<<endl;
-            contador3++;
+// =====================
+// BUSCAR
+// =====================
+void buscar()
+{
+    string buscar;
+    cout << "Ingrese carnet: ";
+    cin >> buscar;
+
+    bool found = false;
+
+    for (int i = 0; i < cNom; i++)
+    {
+        if (carnetNombre[i] == buscar)
+        {
+            found = true;
+
+            cout << "\nNombre: " << nombreEst[i];
+
+            string estado = "Inactivo";
+
+            for (int j = 0; j < cEst; j++)
+                if (carnetEstado[j] == buscar)
+                    estado = estadoEst[j];
+
+            cout << "\nEstado: " << estado;
+
+            cout << "\nCursos:\n";
+
+            for (int k = 0; k < cNot; k++)
+                if (carnetNotas[k] == buscar)
+                    cout << curso[k] << " -> " << nota[k] << endl;
+
+            cout << "\nPromedio: " << promedio(buscar) << endl;
+        }
+    }
+
+    if (!found)
+        cout << "Estudiante no encontrado\n";
+}
+
+// =====================
+// REPORTES
+// =====================
+void reportes()
+{
+    int op;
+
+    do
+    {
+        cout << "\n==== REPORTES ====";
+        cout << "\n1. Promedio >= 61";
+        cout << "\n2. Mejor promedio";
+        cout << "\n3. Cantidad activos";
+        cout << "\n4. Regresar";
+        cout << "\nOpcion: ";
+        cin >> op;
+
+        if (op == 1)
+        {
+            for (int i = 0; i < cNom; i++)
+            {
+                float p = promedio(carnetNombre[i]);
+                if (p >= 61)
+                    cout << carnetNombre[i] << " -> " << p << endl;
+            }
         }
 
-        switch (menu) {
-            case 1:
-                cout << "1. Mostrar estudiantes"<< endl;
-                for (int i = 0; i<contador;i++) {
-                    cout << endl << "Carnet: " << CarnetEstudiante[i] << endl << "Nombre Estudiante: " <<NombreEstudiante[i]<<endl;
-                    for (int k = 0; k<contador2;k++) {
-                        if (CarnetEstudiante[i] == Carnet[k]) {
-                            cout << "El estado del estudiante es : " << Estado_estudiante[k]<< endl;
-                    for (int j = 0 ; j<contador3; j++) {
-                        if (CarnetEstudiante[i] == CarnetNotas[j]) {
-                            cout << "Materia: " << curso[j] << " | " << "Nota: "<< notas[j]<<endl ;
-                        }
-                        }
-                    }
-                    }
-                    }
+        else if (op == 2)
+        {
+            float maxP = -1;
+            string best;
 
-                break;
-            case 2:
-                cout << "2. Buscar estudiante por carnet";
-                cout << "Ingrese el carnet del estudiante : ";
-                cin >> Estudiante;
-                for (int i = 0; i<contador;i++) {
-                    if (Estudiante == Carnet[i]) {
-                    cout << endl << "Carnet: " << CarnetEstudiante[i] << endl << "Nombre Estudiante: " <<NombreEstudiante[i]<<endl;
-                    for (int k = 0; k<contador2;k++) {
-                        if (Estudiante == Carnet[k]) {
-                            cout << "El estado del estudiante es : " << Estado_estudiante[k]<< endl;
-                            for (int j = 0 ; j<contador3; j++) {
-                                if (Estudiante == CarnetNotas[j]) {
-                                    cout << "Materia: " << curso[j] << " | " << "Nota: "<< notas[j]<<endl ;
-                                }
-                            }
-                            }
-                        }
-
-                    }
+            for (int i = 0; i < cNom; i++)
+            {
+                float p = promedio(carnetNombre[i]);
+                if (p > maxP)
+                {
+                    maxP = p;
+                    best = carnetNombre[i];
                 }
-                break;
-            case 3:
-                cout << "3. Calcular promedio de estudiante";
-                cout << "Ingrese el carnet del estudiante : ";
-                cin >> Estudiante;
-                for (int i = 0; i<contador;i++) {
-                    if (Estudiante == Carnet[i]) {
-                        cout << endl << "Carnet: " << CarnetEstudiante[i] << endl << "Nombre Estudiante: " <<NombreEstudiante[i]<<endl;
+            }
 
-                break;
-            case 4:
-                cout << "4. Insertar estudiante";
-            case 5:
-                cout << "5. Reporte";
-            case 6:
-                cout << "Salir";
+            cout << "Mejor estudiante: " << best << " -> " << maxP << endl;
         }
 
+        else if (op == 3)
+        {
+            int count = 0;
 
-        archivo.close();
-        archivo2.close();
-        archivo3.close();
+            for (int i = 0; i < cEst; i++)
+            {
+                if (estadoEst[i] == "Activo")
+                    count++;
+            }
 
-    } while (menu!=6);
+            cout << "Activos: " << count << endl;
+        }
 
+    } while (op != 4);
+}
+
+// =====================
+// GENERAR SQL
+// =====================
+void generarSQL()
+{
+    cout << "\n-- INSERTS SQL --\n";
+
+    for (int i = 0; i < cNom; i++)
+    {
+        string carnet = carnetNombre[i];
+
+        string estado = "Inactivo";
+
+        for (int j = 0; j < cEst; j++)
+            if (carnetEstado[j] == carnet)
+                estado = estadoEst[j];
+
+        if (estado == "Activo")
+        {
+            cout << "INSERT INTO estudiantes_activos (carnet,nombre,promedio) VALUES ('"
+                 << carnet << "','" << nombreEst[i] << "',"
+                 << promedio(carnet) << ");\n";
+        }
+    }
+}
+
+// =====================
+// MAIN MENU
+// =====================
+int main()
+{
+    int op;
+
+    cargarDatos();
+
+    do
+    {
+        cout << "\n====================";
+        cout << "\n CONTROL ACADEMICO";
+        cout << "\n====================";
+        cout << "\n1. Mostrar estudiantes";
+        cout << "\n2. Buscar estudiante";
+        cout << "\n3. Promedio";
+        cout << "\n4. Reportes";
+        cout << "\n5. Generar SQL";
+        cout << "\n6. Salir";
+        cout << "\nOpcion: ";
+        cin >> op;
+
+        switch (op)
+        {
+        case 1:
+            mostrar();
+            break;
+
+        case 2:
+            buscar();
+            break;
+
+        case 3:
+        {
+            string c;
+            cout << "Carnet: ";
+            cin >> c;
+            cout << "Promedio: " << promedio(c) << endl;
+            break;
+        }
+
+        case 4:
+            reportes();
+            break;
+
+        case 5:
+            generarSQL();
+            break;
+
+        case 6:
+            cout << "Saliendo...\n";
+            break;
+
+        default:
+            cout << "Opcion invalida\n";
+        }
+
+    } while (op != 6);
+
+    return 0;
 }
